@@ -2,8 +2,10 @@
 # Packs the app for Windows (exe) and Linux (deb and a single program) into dist/.
 set -e
 cd "$(dirname "$0")"
-VERSION=0.1.0
+VERSION=0.2.0
 mkdir -p dist
+# Start clean: a build that was interrupted can leave parts of the app out.
+rm -rf artifacts/win-x64 artifacts/linux-x64
 publish() {
   dotnet publish src/BraapSynth.Desktop -c Release -r "$1" --self-contained \
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true \
@@ -25,7 +27,7 @@ cat > "$ROOT/usr/share/applications/braapsynth.desktop" <<END
 [Desktop Entry]
 Type=Application
 Name=BraapSynth
-Comment=Motorcycle engine sounds
+Comment=Engine sounds, calculated live
 Exec=braapsynth-app
 Icon=audio-x-generic
 Categories=AudioVideo;Audio;
@@ -38,8 +40,8 @@ Maintainer: The BraapSynth project
 Section: sound
 Priority: optional
 Depends: libc6, libx11-6, libfontconfig1, libasound2 | libasound2t64
-Description: Motorcycle engine sounds, calculated live
- Choose a motorcycle, open the throttle, and tune the exhaust by ear.
+Description: Engine sounds, calculated live
+ Choose an engine, open the throttle, and tune the exhaust by ear.
 END
 dpkg-deb --build --root-owner-group "$ROOT" "dist/braapsynth-app_${VERSION}_amd64.deb" > /dev/null
 ls -la dist

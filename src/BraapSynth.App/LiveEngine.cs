@@ -27,11 +27,12 @@ public sealed class LiveEngine
     public volatile float Rpm;
     public volatile float SpeedKmh;
     public volatile float PowerPs;
+    public volatile float TorqueNm;
     /// <summary>How much of the available time the sound needs, 0 to 1.</summary>
     public volatile float Load;
 
-    /// <summary>The last samples, for the picture of the wave.</summary>
-    public readonly float[] Wave = new float[4800];
+    /// <summary>The last samples, for the pictures of the sound. Older ones are overwritten.</summary>
+    public readonly float[] Wave = new float[8192];
     public volatile int WaveEnd;
 
     public LiveEngine(EnginePreset preset, int sampleRate)
@@ -40,7 +41,7 @@ public sealed class LiveEngine
         engine = new EngineSound(preset, sampleRate) { Running = false };
     }
 
-    /// <summary>Changes to another motorcycle. The old one fades out.</summary>
+    /// <summary>Changes to another engine. The old one fades out.</summary>
     /// <param name="keepRunning">True if only a part changed, so speed and gear stay the same.</param>
     public void Use(EnginePreset preset, bool keepRunning)
     {
@@ -97,6 +98,7 @@ public sealed class LiveEngine
         Rpm = engine.Rpm;
         SpeedKmh = engine.SpeedKmh;
         PowerPs = engine.PowerKw * 1.36f;
+        TorqueNm = engine.Torque;
         double seconds = System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalSeconds;
         float load = (float)(seconds * sampleRate / output.Length);
         Load += (load - Load) * 0.05f;

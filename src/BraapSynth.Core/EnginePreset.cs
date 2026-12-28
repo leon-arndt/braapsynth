@@ -14,10 +14,13 @@ namespace BraapSynth
 
         /// <summary>Length of its own pipe, from the valve to the muffler, in meters.</summary>
         public float headerLength = 0.7f;
+
+        /// <summary>How far it leans to the side, in degrees, as in a V engine. Only for the picture.</summary>
+        public float tilt;
     }
 
     /// <summary>
-    /// Everything that makes one motorcycle sound different from another.
+    /// Everything that makes one engine sound different from another.
     /// The JSON files in the presets folder hold exactly these fields.
     /// </summary>
     [Serializable]
@@ -81,7 +84,7 @@ namespace BraapSynth
         /// <summary>The main ringing tone of the metal, in hertz. Small engines ring higher.</summary>
         public float mechanicalPitch = 1700f;
 
-        // The motorcycle around the engine
+        // The vehicle around the engine
         /// <summary>Turns of the engine for one turn of the wheel, for each gear.</summary>
         public float[] gears = { 30f, 20f, 15f, 12f, 10f };
         public float wheelRadius = 0.31f;

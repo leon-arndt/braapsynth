@@ -1,10 +1,10 @@
 # BraapSynth
 
-BraapSynth makes motorcycle engine sounds from numbers, without any recordings. It calculates the gas in each cylinder, the valves, the exhaust pipe, and the crankshaft 96,000 times per second. Change the muffler or the bore, and you hear the difference.
+BraapSynth makes engine sounds from numbers, without any recordings. It focuses on motorcycles, with a small car for comparison. It calculates the gas in each cylinder, the valves, the exhaust pipe, and the crankshaft 96,000 times per second. Change the muffler or the bore, and you hear the difference.
 
 It runs on Windows, Linux, and Android. The sound engine has no dependencies, so you can also use it in your own game.
 
-## The motorcycles
+## The engines
 
 | Preset | Engine |
 |---|---|
@@ -12,8 +12,9 @@ It runs on Windows, Linux, and Android. The sound engine has no dependencies, so
 | `harley-shovelhead` | Harley-Davidson Shovelhead, 1340 cc V-twin |
 | `honda-trx520` | Honda TRX520, 518 cc single from a quad bike |
 | `suzuki-hayabusa` | Suzuki Hayabusa, 1340 cc four-cylinder |
+| `toyota-aygo` | Toyota Aygo Mk1, 998 cc three-cylinder car |
 
-Each one is a small JSON file in `presets/`. Its `sources` field says which numbers are known and which are guesses.
+Each one is a small JSON file in `presets/`. Its `sources` field says which numbers are known and which are guesses. In the app, you find the same text under Help > Where the numbers come from.
 
 ## Run it
 
@@ -22,6 +23,23 @@ You need the .NET 10 SDK.
     dotnet run --project src/BraapSynth.Desktop -c Release
 
 `./build-desktop.sh` packs the exe and the deb, and `./build-apk.sh` packs the Android app. The results are in `dist/`.
+
+## What you see
+
+- **The engine from the inside:** the pistons, valves, and crankshaft move with the sound, 25 times slower. Blue is fresh air, red is burning gas, and brown is exhaust.
+- **The instruments:** speed, gear, power, and torque.
+- **The wave and the spectrogram:** the spectrogram shows time from left to right and pitch from bottom to top. Bright means loud. When you open the throttle, the lines climb.
+- **The power curve:** Engine > Power curve measures the engine at full throttle over its whole range.
+
+## Share engines
+
+1. Change an engine with the sliders until you like it.
+2. Choose File > Export this engine. You get one small JSON file.
+3. Send the file to someone. They open it with File > Import engine, and it appears in their list.
+
+You can also write such a file yourself: copy one from `presets/` and change the numbers. When you import it, BraapSynth checks every number and tells you which one is out of range. A file holds only text and numbers, no programs.
+
+For V engines, `tilt` leans a cylinder in the picture. It doesn't change the sound.
 
 ## Work with an AI assistant
 

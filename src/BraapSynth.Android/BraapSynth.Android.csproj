@@ -9,8 +9,8 @@
     <Nullable>enable</Nullable>
     <RootNamespace>BraapSynth.Android</RootNamespace>
     <ApplicationId>org.braapsynth.app</ApplicationId>
-    <ApplicationVersion>1</ApplicationVersion>
-    <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
+    <ApplicationDisplayVersion>0.2.0</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <!-- Phones use arm64. The emulator on a computer uses x64. -->
     <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>

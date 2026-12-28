@@ -1,0 +1,23 @@
+{
+  "name": "Toyota Aygo 1.0",
+  "description": "Small city car from 2005 with three cylinders. Soft off-beat growl, a bit like half of a six-cylinder.",
+  "sources": "Published: 998 cc, bore and stroke 71 x 84 mm, compression 10.5, 67 hp at 6,000 rpm, 93 Nm at 3,600 rpm (Toyota press release, 2005), firing order 1-2-3, and speed limit 6,500 rpm. Measured in two videos: idle at about 1,000 rpm. The exhaust, intake, and metal sounds are tuned to a video of a car with the standard exhaust. Gear ratios are from the brochure of a later model. Guesses: valve sizes and timing, rod length, throttle, pipes, and air drag. This engine reaches about 15 percent less torque than the real one.",
+  "cylinders": [
+    { "fireAngle": 0, "exhaust": 0, "headerLength": 0.91 },
+    { "fireAngle": 240, "exhaust": 0, "headerLength": 0.59 },
+    { "fireAngle": 480, "exhaust": 0, "headerLength": 0.73 }
+  ],
+  "boreMm": 71, "strokeMm": 84, "rodLengthMm": 130, "compressionRatio": 10.5,
+  "intakeOpensBeforeTop": 8, "intakeClosesAfterBottom": 38,
+  "exhaustOpensBeforeBottom": 42, "exhaustClosesAfterTop": 6,
+  "intakeValveCm2": 7.5, "exhaustValveCm2": 5.5,
+  "throttleMm": 40, "manifoldCc": 350,
+  "inertia": 0.09, "friction": 0.9, "sparkAdvance": 26,
+  "idleRpm": 1000, "redlineRpm": 6200, "limiterRpm": 6500,
+  "headerMm": 36.8, "gasTemperatureC": 550,
+  "mufflerLength": 0.35, "mufflerMm": 70, "mufflerDamping": 0.33,
+  "tailLength": 0.36, "tailMm": 40.8,
+  "unevenness": 0.14, "pops": 0.05, "gasNoise": 0.53,
+  "exhaustVolume": 1, "intakeVolume": 0.74, "mechanicalVolume": 2.2, "mechanicalPitch": 1500,
+  "gears": [ 12.6, 6.8, 4.65, 3.65, 3.02 ], "wheelRadius": 0.278, "massKg": 900, "dragArea": 0.65
+}

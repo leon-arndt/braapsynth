@@ -8,7 +8,14 @@ public static class WavFile
     /// <summary>Writes one channel with 16 bits.</summary>
     public static void Write(string path, float[] samples, int sampleRate)
     {
-        using var writer = new BinaryWriter(File.Create(path));
+        using FileStream file = File.Create(path);
+        Write(file, samples, sampleRate);
+    }
+
+    /// <summary>The same, into any stream. The stream stays open.</summary>
+    public static void Write(Stream stream, float[] samples, int sampleRate)
+    {
+        using var writer = new BinaryWriter(stream, Encoding.ASCII, leaveOpen: true);
         int bytes = samples.Length * 2;
         writer.Write(Encoding.ASCII.GetBytes("RIFF"));
         writer.Write(36 + bytes);

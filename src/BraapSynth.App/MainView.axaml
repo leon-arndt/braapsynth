@@ -3,90 +3,151 @@
              xmlns:app="using:BraapSynth.App"
              x:Class="BraapSynth.App.MainView"
              Background="#15181B">
+  <Panel>
   <DockPanel>
+
+    <!-- The menu. The short message on the right tells you what just happened. -->
+    <Border DockPanel.Dock="Top" Background="#1D2125">
+      <DockPanel>
+        <Menu Name="AppMenu" DockPanel.Dock="Left">
+          <Menu.Styles>
+            <!-- A finger needs taller rows than a mouse. -->
+            <Style Selector="Menu.touch MenuItem"><Setter Property="MinHeight" Value="48" /></Style>
+          </Menu.Styles>
+          <MenuItem Header="_File">
+            <MenuItem Name="ImportItem" Header="_Import engine..." InputGesture="Ctrl+O" HotKey="Ctrl+O" />
+            <MenuItem Name="ExportItem" Header="_Export this engine..." InputGesture="Ctrl+S" HotKey="Ctrl+S" />
+            <MenuItem Name="RemoveItem" Header="_Remove imported engine" IsEnabled="False" />
+            <Separator />
+            <MenuItem Name="WavItem" Header="Save sound as _WAV..." />
+            <Separator Name="ExitLine" />
+            <MenuItem Name="ExitItem" Header="E_xit" />
+          </MenuItem>
+          <MenuItem Header="_Engine">
+            <MenuItem Name="StartItem" Header="_Start or stop" InputGesture="Enter" />
+            <MenuItem Name="UpItem" Header="Shift _up" InputGesture="E" />
+            <MenuItem Name="DownItem" Header="Shift _down" InputGesture="Q" />
+            <Separator />
+            <MenuItem Name="PowerItem" Header="_Power curve" InputGesture="Ctrl+P" HotKey="Ctrl+P" />
+            <MenuItem Name="ResetItem" Header="_Reset tuning" />
+          </MenuItem>
+          <MenuItem Header="_Help">
+            <MenuItem Name="SourcesItem" Header="Where the _numbers come from" />
+            <MenuItem Name="KeysItem" Header="_Keys" />
+            <MenuItem Name="AboutItem" Header="_About BraapSynth" />
+          </MenuItem>
+        </Menu>
+        <TextBlock Name="Message" Classes="label" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="12,0,16,0"
+                   TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </Border>
 
     <!-- Only on narrow screens: one page at a time -->
     <UniformGrid Name="Pages" DockPanel.Dock="Bottom" Columns="3" IsVisible="False" Margin="12,0,12,12">
-      <Button Name="ChoosePage" Content="Motorcycles" Classes="page" />
+      <Button Name="ChoosePage" Content="Engines" Classes="page" />
       <Button Name="RidePage" Content="Ride" Classes="page" />
       <Button Name="TunePage" Content="Tune" Classes="page" />
     </UniformGrid>
 
-  <Grid Name="Layout" ColumnDefinitions="260,*,280" RowDefinitions="*,130" Margin="16" ColumnSpacing="16" RowSpacing="16">
+    <Grid Name="Layout" ColumnDefinitions="240,*,260" RowDefinitions="*,170" Margin="16" ColumnSpacing="16" RowSpacing="16">
 
-    <!-- Choose a motorcycle -->
-    <Border Name="ChoosePanel" Classes="panel" Padding="8,16">
-      <DockPanel>
-        <TextBlock DockPanel.Dock="Top" Text="Motorcycles" FontSize="17" FontWeight="SemiBold" Margin="10,0,0,10" />
-        <TextBlock DockPanel.Dock="Bottom" Name="Description" Classes="label" TextWrapping="Wrap" Margin="10,12,10,0" LineHeight="19" />
-        <ListBox Name="Motorcycles" Background="Transparent" />
-      </DockPanel>
-    </Border>
-
-    <!-- Ride it -->
-    <Border Name="RidePanel" Grid.Column="1" Classes="panel">
-      <Grid RowDefinitions="*,Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="14" ColumnSpacing="12">
-        <app:RevCounter x:Name="Counter" />
-        <DockPanel Grid.Column="1">
-          <TextBlock DockPanel.Dock="Bottom" Text="Throttle" Classes="label" HorizontalAlignment="Center" />
-          <app:ThrottlePad x:Name="Throttle" />
+      <!-- Choose an engine -->
+      <Border Name="ChoosePanel" Classes="panel" Padding="8,16">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="Engines" FontSize="17" FontWeight="SemiBold" Margin="10,0,0,10" />
+          <TextBlock DockPanel.Dock="Bottom" Name="Description" Classes="label" TextWrapping="Wrap" Margin="10,12,10,0" LineHeight="19" />
+          <ListBox Name="EngineList" Background="Transparent" />
         </DockPanel>
+      </Border>
 
-        <UniformGrid Grid.Row="1" Grid.ColumnSpan="2" Columns="3">
-          <StackPanel HorizontalAlignment="Center">
-            <TextBlock Name="SpeedText" Classes="number" HorizontalAlignment="Center" Text="0" />
-            <TextBlock Classes="label" Text="km/h" HorizontalAlignment="Center" />
-          </StackPanel>
-          <StackPanel HorizontalAlignment="Center">
-            <TextBlock Name="GearText" Classes="number" HorizontalAlignment="Center" Text="N" />
-            <TextBlock Classes="label" Text="Gear" HorizontalAlignment="Center" />
-          </StackPanel>
-          <StackPanel HorizontalAlignment="Center">
-            <TextBlock Name="PowerText" Classes="number" HorizontalAlignment="Center" Text="0.0" />
-            <TextBlock Classes="label" Text="PS" HorizontalAlignment="Center" />
-          </StackPanel>
-        </UniformGrid>
+      <!-- Ride it -->
+      <Border Name="RidePanel" Grid.Column="1" Classes="panel">
+        <!-- FitToScreen puts the instruments beside the engine, or below it on a phone. -->
+        <Grid Name="RideLayout" RowDefinitions="*,Auto,Auto" ColumnDefinitions="*,*,Auto" RowSpacing="14" ColumnSpacing="12">
+          <app:EngineView x:Name="Inside" />
 
-        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="10">
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
-            <Button Name="StartButton" Classes="accent" Content="Start engine" MinWidth="130" HorizontalContentAlignment="Center" Focusable="False" />
-            <Button Name="DownButton" Content="Shift down" Focusable="False" />
-            <Button Name="UpButton" Content="Shift up" Focusable="False" />
-          </StackPanel>
-          <CheckBox Name="HoldBox" Content="Keep throttle where I leave it" HorizontalAlignment="Center" Focusable="False" />
-          <TextBlock Name="KeyHelp" Classes="label" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"
-                     Text="Hold W for throttle and S to brake. E and Q shift up and down. Enter starts and stops." />
-        </StackPanel>
-      </Grid>
-    </Border>
-
-    <!-- Tune it by ear -->
-    <Border Name="TunePanel" Grid.Column="2" Classes="panel">
-      <DockPanel>
-        <TextBlock DockPanel.Dock="Top" Text="Tune by ear" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10" />
-        <StackPanel DockPanel.Dock="Bottom" Spacing="8">
-          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-            <Button Name="ResetButton" Content="Reset" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Focusable="False" />
-            <Button Name="SaveButton" Grid.Column="1" Content="Save preset" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Focusable="False" />
+          <Grid Name="Instruments" RowDefinitions="*,Auto" RowSpacing="8" ColumnSpacing="8">
+            <app:RevCounter x:Name="Counter" />
+            <UniformGrid Name="Numbers" Columns="2" VerticalAlignment="Center">
+              <StackPanel HorizontalAlignment="Center" Margin="0,8">
+                <TextBlock Name="SpeedText" Classes="number" HorizontalAlignment="Center" Text="0" />
+                <TextBlock Classes="label" Text="km/h" HorizontalAlignment="Center" />
+              </StackPanel>
+              <StackPanel HorizontalAlignment="Center" Margin="0,8">
+                <TextBlock Name="GearText" Classes="number" HorizontalAlignment="Center" Text="N" />
+                <TextBlock Classes="label" Text="Gear" HorizontalAlignment="Center" />
+              </StackPanel>
+              <StackPanel HorizontalAlignment="Center" Margin="0,8">
+                <TextBlock Name="PowerText" Classes="number" HorizontalAlignment="Center" Text="0.0" />
+                <TextBlock Classes="label" Text="PS" HorizontalAlignment="Center" />
+              </StackPanel>
+              <StackPanel HorizontalAlignment="Center" Margin="0,8">
+                <TextBlock Name="TorqueText" Classes="number" HorizontalAlignment="Center" Text="0.0" />
+                <TextBlock Classes="label" Text="Nm" HorizontalAlignment="Center" />
+              </StackPanel>
+            </UniformGrid>
           </Grid>
-          <TextBlock Name="Message" Classes="label" TextWrapping="Wrap" MinHeight="36" />
-        </StackPanel>
-        <ScrollViewer>
-          <StackPanel Name="Sliders" Spacing="2" />
-        </ScrollViewer>
+
+          <DockPanel Grid.Column="2" Grid.RowSpan="2">
+            <TextBlock DockPanel.Dock="Bottom" Text="Throttle" Classes="label" HorizontalAlignment="Center" />
+            <app:ThrottlePad x:Name="Throttle" />
+          </DockPanel>
+
+          <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Spacing="8">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+              <Button Name="StartButton" Classes="accent" Content="Start engine" MinWidth="130" HorizontalContentAlignment="Center" Focusable="False" />
+              <Button Name="DownButton" Content="Shift down" Focusable="False" />
+              <Button Name="UpButton" Content="Shift up" Focusable="False" />
+            </StackPanel>
+            <CheckBox Name="HoldBox" Content="Keep throttle where I leave it" HorizontalAlignment="Center" Focusable="False" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Tune it by ear -->
+      <Border Name="TunePanel" Grid.Column="2" Classes="panel">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="Tune by ear" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10" />
+          <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,10,0,0">
+            <Button Name="ResetButton" Content="Reset" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Focusable="False" />
+            <Button Name="ExportButton" Grid.Column="1" Content="Export..." HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Focusable="False" />
+          </Grid>
+          <ScrollViewer>
+            <StackPanel Name="Sliders" Spacing="2" Margin="0,0,14,0" />
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <!-- See the sound -->
+      <Border Name="SeePanel" Grid.Row="1" Grid.ColumnSpan="3" Classes="panel" Padding="16,10">
+        <Grid Name="SeeLayout" ColumnDefinitions="*,*,200" ColumnSpacing="20">
+          <DockPanel Name="WavePart">
+            <TextBlock DockPanel.Dock="Top" Text="Wave: the last tenth of a second" Classes="label" Margin="0,0,0,6" />
+            <app:WaveView x:Name="Wave" />
+          </DockPanel>
+          <DockPanel Grid.Column="1">
+            <TextBlock Name="TonesText" DockPanel.Dock="Top" Text="Spectrogram" Classes="label" Margin="0,0,0,6" />
+            <app:SpectrogramView x:Name="Tones" />
+          </DockPanel>
+          <StackPanel Grid.Column="2" VerticalAlignment="Center">
+            <TextBlock Text="Volume" Classes="label" />
+            <Slider Name="VolumeSlider" Minimum="0" Maximum="1" Value="0.8" Focusable="False" />
+            <TextBlock Name="LoadText" Classes="label" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </DockPanel>
+
+  <!-- About, power curve, and errors open on top of everything, also on a phone -->
+  <Border Name="Card" IsVisible="False" Background="#B0000000">
+    <Border Classes="panel" MaxWidth="620" MaxHeight="620" Margin="20" Padding="24" VerticalAlignment="Center">
+      <DockPanel>
+        <TextBlock Name="CardTitle" DockPanel.Dock="Top" FontSize="21" FontWeight="SemiBold" Margin="0,0,0,14" TextWrapping="Wrap" />
+        <Button Name="CardClose" DockPanel.Dock="Bottom" Content="Close" HorizontalAlignment="Right" Margin="0,16,0,0" MinWidth="90" HorizontalContentAlignment="Center" />
+        <ContentControl Name="CardContent" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
       </DockPanel>
     </Border>
-
-    <!-- See the sound -->
-    <Border Name="SeePanel" Grid.Row="1" Grid.ColumnSpan="3" Classes="panel" Padding="16,10">
-      <Grid ColumnDefinitions="*,220" ColumnSpacing="20">
-        <app:WaveView x:Name="Wave" />
-        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-          <TextBlock Text="Volume" Classes="label" />
-          <Slider Name="VolumeSlider" Minimum="0" Maximum="1" Value="0.8" Focusable="False" />
-          <TextBlock Name="LoadText" Classes="label" />
-        </StackPanel>
-      </Grid>
-    </Border>  </Grid>
-  </DockPanel>
+  </Border>
+  </Panel>
 </UserControl>

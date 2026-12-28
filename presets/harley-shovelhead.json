@@ -3,8 +3,8 @@
   "description": "Old 45-degree V-twin. Both rods share one crank pin, so it fires unevenly: potato, potato.",
   "sources": "Bore, stroke, rod length, firing angles, and redline from Engine Simulator by Ange Yaghi (MIT). Guesses: valve timing, exhaust sizes, idle speed, and gear ratios.",
   "cylinders": [
-    { "fireAngle": 0, "exhaust": 0, "headerLength": 0.70 },
-    { "fireAngle": 315, "exhaust": 1, "headerLength": 0.95 }
+    { "fireAngle": 0, "exhaust": 0, "headerLength": 0.70, "tilt": 22.5 },
+    { "fireAngle": 315, "exhaust": 1, "headerLength": 0.95, "tilt": -22.5 }
   ],
   "boreMm": 88.9, "strokeMm": 107.95, "rodLengthMm": 203, "compressionRatio": 8,
   "intakeOpensBeforeTop": 10, "intakeClosesAfterBottom": 40,
