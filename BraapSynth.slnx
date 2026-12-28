@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BraapSynth.App/BraapSynth.App.csproj" />
+    <Project Path="src/BraapSynth.Cli/BraapSynth.Cli.csproj" />
+    <Project Path="src/BraapSynth.Core/BraapSynth.Core.csproj" />
+    <Project Path="src/BraapSynth.Desktop/BraapSynth.Desktop.csproj" />
+    <Project Path="src/BraapSynth.Tests/BraapSynth.Tests.csproj" />
+    <Project Path="src/BraapSynth.Tools/BraapSynth.Tools.csproj" />
+  </Folder>
+</Solution>

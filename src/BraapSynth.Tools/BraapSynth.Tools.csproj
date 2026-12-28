@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Reading presets, writing WAV files, and measuring sound. Used by the window, the command line, and the tests. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../BraapSynth.Core/BraapSynth.Core.csproj" />
+    <!-- The presets are packed into the program, so they work on a phone too. -->
+    <EmbeddedResource Include="../../presets/*.json" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

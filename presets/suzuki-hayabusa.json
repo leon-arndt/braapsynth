@@ -1,0 +1,24 @@
+{
+  "name": "Suzuki Hayabusa",
+  "description": "Big four-cylinder sports engine. Smooth hum at the bottom, hard scream at the top.",
+  "sources": "Bore, stroke, rod length, firing angles, cam timing, redline, and limiter from Engine Simulator by Ange Yaghi (MIT). Guesses: exhaust sizes, idle speed, and gear ratios.",
+  "cylinders": [
+    { "fireAngle": 0, "exhaust": 0, "headerLength": 0.72 },
+    { "fireAngle": 180, "exhaust": 0, "headerLength": 0.66 },
+    { "fireAngle": 540, "exhaust": 0, "headerLength": 0.66 },
+    { "fireAngle": 360, "exhaust": 0, "headerLength": 0.72 }
+  ],
+  "boreMm": 81, "strokeMm": 65, "rodLengthMm": 119.5, "compressionRatio": 12.5,
+  "intakeOpensBeforeTop": 25, "intakeClosesAfterBottom": 58,
+  "exhaustOpensBeforeBottom": 50, "exhaustClosesAfterTop": 18,
+  "intakeValveCm2": 10, "exhaustValveCm2": 8,
+  "throttleMm": 44, "manifoldCc": 130,
+  "inertia": 0.03, "friction": 0.9, "sparkAdvance": 32,
+  "idleRpm": 1150, "redlineRpm": 11000, "limiterRpm": 11500,
+  "headerMm": 40, "gasTemperatureC": 650,
+  "mufflerLength": 0.8, "mufflerMm": 65, "mufflerDamping": 0.45,
+  "tailLength": 0.25, "tailMm": 55,
+  "unevenness": 0.2, "pops": 0.25, "gasNoise": 0.35,
+  "exhaustVolume": 1, "intakeVolume": 0.7, "mechanicalVolume": 1.0, "mechanicalPitch": 1600,
+  "gears": [ 9.8, 7.3, 5.7, 4.8, 4.3, 3.9 ], "wheelRadius": 0.32, "massKg": 300, "dragArea": 0.5
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Honda TRX520",
+  "description": "Big slow single from a quad bike. Deep separate thumps, muffled.",
+  "sources": "Bore, stroke, header length, chamber volume, redline, and limiter from Engine Simulator by Ange Yaghi (MIT). Guesses: valve timing, muffler, idle speed, and gear ratios.",
+  "cylinders": [ { "fireAngle": 0, "exhaust": 0, "headerLength": 0.55 } ],
+  "boreMm": 96, "strokeMm": 71.5, "rodLengthMm": 152, "compressionRatio": 9.6,
+  "intakeOpensBeforeTop": 5, "intakeClosesAfterBottom": 35,
+  "exhaustOpensBeforeBottom": 40, "exhaustClosesAfterTop": 5,
+  "intakeValveCm2": 7, "exhaustValveCm2": 5.5,
+  "throttleMm": 36, "manifoldCc": 220,
+  "inertia": 0.045, "friction": 1.0, "sparkAdvance": 24,
+  "idleRpm": 1400, "redlineRpm": 5500, "limiterRpm": 6000,
+  "headerMm": 38, "gasTemperatureC": 480,
+  "mufflerLength": 0.5, "mufflerMm": 75, "mufflerDamping": 0.4,
+  "tailLength": 0.12, "tailMm": 30,
+  "unevenness": 0.35, "pops": 0.1, "gasNoise": 0.4,
+  "exhaustVolume": 1, "intakeVolume": 0.8, "mechanicalVolume": 1.0, "mechanicalPitch": 1250,
+  "gears": [ 26, 17, 12.5, 9.5, 7.5 ], "wheelRadius": 0.3, "massKg": 380, "dragArea": 0.9
+}

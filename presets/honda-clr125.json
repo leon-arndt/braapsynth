@@ -1,0 +1,19 @@
+{
+  "name": "Honda CLR 125 CityFly",
+  "description": "Small air-cooled dual-sport single from 1998. Light, dry, and busy, with a soft pop when you close the throttle.",
+  "sources": "Published: 124 cc, air-cooled single with two valves, about 11 PS near 7,500 to 9,000 rpm, idle 1,400 rpm (the related XLR 125). Bore and stroke differ between sources; this uses 56.5 x 49.5 mm. Guesses: redline, limiter, valve timing, exhaust sizes, and gear ratios.",
+  "cylinders": [ { "fireAngle": 0, "exhaust": 0, "headerLength": 0.75 } ],
+  "boreMm": 56.5, "strokeMm": 49.5, "rodLengthMm": 97, "compressionRatio": 10.3,
+  "intakeOpensBeforeTop": 10, "intakeClosesAfterBottom": 40,
+  "exhaustOpensBeforeBottom": 40, "exhaustClosesAfterTop": 8,
+  "intakeValveCm2": 3.2, "exhaustValveCm2": 2.4,
+  "throttleMm": 24, "manifoldCc": 55,
+  "inertia": 0.0065, "friction": 1.0, "sparkAdvance": 28,
+  "idleRpm": 1400, "redlineRpm": 9500, "limiterRpm": 10500,
+  "headerMm": 27, "gasTemperatureC": 520,
+  "mufflerLength": 0.38, "mufflerMm": 46, "mufflerDamping": 0.2,
+  "tailLength": 0.14, "tailMm": 23,
+  "unevenness": 0.35, "pops": 0.3, "gasNoise": 0.45,
+  "exhaustVolume": 1, "intakeVolume": 0.9, "mechanicalVolume": 1.0, "mechanicalPitch": 1900,
+  "gears": [ 28.6, 19.4, 14.4, 11.7, 9.9 ], "wheelRadius": 0.31, "massKg": 200, "dragArea": 0.55
+}

@@ -1,0 +1,22 @@
+{
+  "name": "Harley-Davidson Shovelhead",
+  "description": "Old 45-degree V-twin. Both rods share one crank pin, so it fires unevenly: potato, potato.",
+  "sources": "Bore, stroke, rod length, firing angles, and redline from Engine Simulator by Ange Yaghi (MIT). Guesses: valve timing, exhaust sizes, idle speed, and gear ratios.",
+  "cylinders": [
+    { "fireAngle": 0, "exhaust": 0, "headerLength": 0.70 },
+    { "fireAngle": 315, "exhaust": 1, "headerLength": 0.95 }
+  ],
+  "boreMm": 88.9, "strokeMm": 107.95, "rodLengthMm": 203, "compressionRatio": 8,
+  "intakeOpensBeforeTop": 10, "intakeClosesAfterBottom": 40,
+  "exhaustOpensBeforeBottom": 45, "exhaustClosesAfterTop": 10,
+  "intakeValveCm2": 9, "exhaustValveCm2": 7,
+  "throttleMm": 32, "manifoldCc": 350,
+  "inertia": 0.09, "friction": 1.0, "sparkAdvance": 26,
+  "idleRpm": 850, "redlineRpm": 5000, "limiterRpm": 5500,
+  "headerMm": 44, "gasTemperatureC": 480,
+  "mufflerLength": 0.3, "mufflerMm": 58, "mufflerDamping": 0.1,
+  "tailLength": 0.2, "tailMm": 42,
+  "unevenness": 0.6, "pops": 0.35, "gasNoise": 0.55,
+  "exhaustVolume": 1, "intakeVolume": 0.6, "mechanicalVolume": 1.0, "mechanicalPitch": 1050,
+  "gears": [ 10.8, 6.6, 4.4, 3.6 ], "wheelRadius": 0.32, "massKg": 410, "dragArea": 0.75
+}
