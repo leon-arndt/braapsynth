@@ -3,7 +3,7 @@ using System;
 namespace BraapSynth
 {
     /// <summary>The space between the throttle and the intake valves.</summary>
-    internal sealed class Manifold
+    internal struct Manifold
     {
         private const double Temperature = 305;
         private readonly double volume;
@@ -13,6 +13,7 @@ namespace BraapSynth
         {
             this.volume = volume;
             mass = Cylinder.AirPressure * volume / (Cylinder.GasConstant * Temperature);
+            burnedMass = 0;
         }
 
         public double Pressure

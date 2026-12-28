@@ -103,6 +103,23 @@ public class EngineTests
         });
     }
 
+    [Theory, MemberData(nameof(Engines))]
+    public void A_game_can_change_gears_while_it_gives_the_speed(string name)
+    {
+        EnginePreset preset = PresetFile.Load(name);
+        var engine = new EngineSound(preset, Rate);
+        engine.ShiftTo(1);
+        engine.Follow(preset.redlineRpm * 0.6f, 1);
+        Render(engine, 2);
+        float before = engine.Torque;
+        engine.ShiftTo(2);
+        Render(engine, 0.15);
+        float during = engine.Torque;
+        Render(engine, 2);
+        Assert.True(during < before * 0.8, $"The engine should cut out for a moment: {before} Nm, then {during} Nm");
+        Assert.InRange(engine.Torque, before * 0.9, before * 1.1);
+    }
+
     [Fact]
     public void A_single_makes_one_bang_every_two_turns()
     {

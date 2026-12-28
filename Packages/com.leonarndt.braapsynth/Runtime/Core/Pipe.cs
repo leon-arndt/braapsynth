@@ -6,12 +6,12 @@ namespace BraapSynth
     /// A piece of pipe. Pressure waves travel through it in both directions at the speed of sound.
     /// This is called a digital waveguide.
     /// </summary>
-    internal sealed class Pipe
+    internal struct Pipe
     {
         private const double AirPressure = 101325;
 
-        private readonly DelayLine forward;
-        private readonly DelayLine backward;
+        private DelayLine forward;
+        private DelayLine backward;
         private readonly double delay;
         private readonly double keep;
         private readonly double smooth;
@@ -29,14 +29,15 @@ namespace BraapSynth
 
         /// <param name="damping">0 keeps all high tones, 1 loses nearly all of them.</param>
         public Pipe(double length, double diameter, double gasDensity, double soundSpeed,
-                    double sampleRate, double damping, bool loudWavesSteepen)
+                    double sampleRate, double damping, bool loudWavesSteepen, ref EngineMemory memory)
+            : this()
         {
             double area = Math.PI / 4 * diameter * diameter;
             Impedance = gasDensity * soundSpeed / area;
             delay = Math.Max(2.0, length / soundSpeed * sampleRate);
             // Weak waves arrive up to a third later, so the memory needs some spare room.
-            forward = new DelayLine((int)(delay * 1.4) + 4);
-            backward = new DelayLine((int)delay + 4);
+            forward = new DelayLine((int)(delay * 1.4) + 4, ref memory);
+            backward = new DelayLine((int)delay + 4, ref memory);
 
             // Every trip through the pipe costs some strength, most of all the high tones.
             keep = 0.985 - 0.35 * damping;

@@ -11,7 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="../BraapSynth.Core/BraapSynth.Core.csproj" />
     <!-- The presets are packed into the program, so they work on a phone too. -->
-    <EmbeddedResource Include="../../presets/*.json" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../Packages/com.leonarndt.braapsynth/Presets/*.json" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

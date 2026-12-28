@@ -6,7 +6,7 @@ namespace BraapSynth
     /// The gas inside one cylinder. It follows the four strokes: intake, compression, power, exhaust.
     /// Angle 0 is the moment when the piston is at the top and the gas burns.
     /// </summary>
-    internal sealed class Cylinder
+    internal struct Cylinder
     {
         // Gas constants, in standard units (joule, kilogram, kelvin).
         public const double GasConstant = 287;
@@ -19,8 +19,7 @@ namespace BraapSynth
         /// <summary>Energy in one kilogram of air mixed with fuel.</summary>
         private const double FuelEnergy = 2.75e6;
 
-        private readonly EnginePreset preset;
-        private readonly Dice dice;
+        private readonly float boreMm, intakeValveCm2, exhaustValveCm2, unevenness;
         private readonly double pistonArea, crankRadius, rodLength, smallestVolume;
         private readonly double intakeOpens, intakeLasts, exhaustOpens, exhaustLasts;
         private readonly double pipeTemperature;
@@ -31,7 +30,7 @@ namespace BraapSynth
 
         public readonly double FireAngle;
         /// <summary>How many degrees before the top the spark comes.</summary>
-        public double SparkAdvance = 10;
+        public double SparkAdvance;
 
         public double Pressure { get; private set; }
         /// <summary>Turning force on the crankshaft, in newton meters.</summary>
@@ -43,11 +42,14 @@ namespace BraapSynth
 
         private double lastAngle;
 
-        public Cylinder(EnginePreset preset, double fireAngle, Dice dice)
+        public Cylinder(EnginePreset preset, double fireAngle) : this()
         {
-            this.preset = preset;
-            this.dice = dice;
+            boreMm = preset.boreMm;
+            intakeValveCm2 = preset.intakeValveCm2;
+            exhaustValveCm2 = preset.exhaustValveCm2;
+            unevenness = preset.unevenness;
             FireAngle = fireAngle;
+            SparkAdvance = 10;
 
             double bore = preset.boreMm / 1000.0;
             double stroke = preset.strokeMm / 1000.0;
@@ -76,7 +78,7 @@ namespace BraapSynth
         /// <param name="crankAngle">Angle of the crankshaft, 0 to 720 degrees.</param>
         /// <param name="turn">How far the crankshaft turns in this step, in radians.</param>
         public void Step(double crankAngle, double turn, double time, bool spark,
-                         Manifold manifold, Exhaust exhaust, int header)
+                         ref Manifold manifold, ref Exhaust exhaust, int header, ref Dice dice)
         {
             double angle = crankAngle - FireAngle;
             if (angle < 0) angle += 720;
@@ -92,19 +94,19 @@ namespace BraapSynth
             Pressure = mass * GasConstant * temperature / volume;
 
             energy -= Pressure * volumePerRadian * turn;
-            energy += Burn(angle, spark);
-            double wallArea = 2 * pistonArea + 4 * volume / (preset.boreMm / 1000.0);
+            energy += Burn(angle, spark, ref dice);
+            double wallArea = 2 * pistonArea + 4 * volume / (boreMm / 1000.0);
             energy -= (150 + 0.0004 * Pressure) * wallArea * (temperature - WallTemperature) * time;
 
             // How much the pressure drops when a kilogram per second leaves during this step.
             double softness = HeatRatio * GasConstant * temperature * time / volume;
 
-            double intakeArea = ValveArea(angle, intakeOpens, intakeLasts, preset.intakeValveCm2);
-            if (intakeArea > 0) FlowIn(intakeArea, temperature, softness, time, manifold);
+            double intakeArea = ValveArea(angle, intakeOpens, intakeLasts, intakeValveCm2);
+            if (intakeArea > 0) FlowIn(intakeArea, temperature, softness, time, ref manifold);
 
             UnburnedOut = 0;
-            double exhaustArea = ValveArea(angle, exhaustOpens, exhaustLasts, preset.exhaustValveCm2);
-            if (exhaustArea > 0) FlowOut(exhaustArea, temperature, softness, time, exhaust, header);
+            double exhaustArea = ValveArea(angle, exhaustOpens, exhaustLasts, exhaustValveCm2);
+            if (exhaustArea > 0) FlowOut(exhaustArea, temperature, softness, time, ref exhaust, header);
             else exhaust.Blow(header, 0);
 
             ValveClosed = Passed(angle, intakeOpens + intakeLasts) || Passed(angle, exhaustOpens + exhaustLasts);
@@ -126,9 +128,9 @@ namespace BraapSynth
         }
 
         /// <summary>Returns the heat that the flame gives in this step.</summary>
-        private double Burn(double angle, bool spark)
+        private double Burn(double angle, bool spark, ref Dice dice)
         {
-            if (Passed(angle, 720 - SparkAdvance)) Ignite(spark);
+            if (Passed(angle, 720 - SparkAdvance)) Ignite(spark, ref dice);
             if (!lit) return 0;
 
             double sinceSpark = angle - burnStart;
@@ -147,7 +149,7 @@ namespace BraapSynth
             return heat;
         }
 
-        private void Ignite(bool spark)
+        private void Ignite(bool spark, ref Dice dice)
         {
             lit = false;
             if (!spark) return;
@@ -156,17 +158,17 @@ namespace BraapSynth
             double old = burnedMass / mass;
             double chance = dice.Roll() - 0.5;
             double strength = Math.Min(1, (0.72 - old) / 0.25);
-            strength *= 1 - (chance + 0.5) * preset.unevenness * Math.Min(1, 0.12 + 1.8 * old);
+            strength *= 1 - (chance + 0.5) * unevenness * Math.Min(1, 0.12 + 1.8 * old);
             if (strength < 0.12) return;
 
             lit = true;
             burnStart = 720 - SparkAdvance;
-            burnLength = 44 + 70 * old + chance * 30 * preset.unevenness;
+            burnLength = 44 + 70 * old + chance * 30 * unevenness;
             burnEnergy = (mass - burnedMass) * FuelEnergy * 0.9 * strength;
             burnedSoFar = 0;
         }
 
-        private void FlowIn(double area, double temperature, double softness, double time, Manifold manifold)
+        private void FlowIn(double area, double temperature, double softness, double time, ref Manifold manifold)
         {
             double difference = manifold.Pressure - Pressure;
             double resistance = softness + manifold.Softness(time);
@@ -191,7 +193,7 @@ namespace BraapSynth
         }
 
         private void FlowOut(double area, double temperature, double softness, double time,
-                             Exhaust exhaust, int header)
+                             ref Exhaust exhaust, int header)
         {
             double pipeDensity = AirPressure / (GasConstant * pipeTemperature);
             double difference = Pressure - AirPressure - exhaust.PressureAtValve(header);

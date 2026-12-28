@@ -1,0 +1,20 @@
+{
+  "name": "com.leonarndt.braapsynth",
+  "version": "0.3.0",
+  "displayName": "BraapSynth",
+  "description": "Engine sound that is calculated while the game runs. No recordings. Give it the revs and the throttle, and it simulates the gas in every cylinder.",
+  "documentationUrl": "https://github.com/leon-arndt/braapsynth/blob/main/Packages/com.leonarndt.braapsynth/README.md",
+  "licensesUrl": "https://github.com/leon-arndt/braapsynth/blob/main/LICENSE",
+  "license": "MIT",
+  "unity": "6000.7",
+  "author": {
+    "name": "Leon Arndt",
+    "url": "https://github.com/leon-arndt"
+  },
+  "keywords": [ "audio", "procedural", "engine", "motorcycle", "synth" ],
+  "dependencies": {
+    "com.unity.burst": "1.8.25",
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0"
+  }
+}

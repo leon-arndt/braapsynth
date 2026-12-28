@@ -3,96 +3,124 @@ using System;
 namespace BraapSynth
 {
     /// <summary>
-    /// A running motorcycle engine that you can listen to.
-    ///
-    /// Tool or toy: set Throttle, call ShiftTo, and the engine finds its own speed.
-    /// Game: call Follow with the speed that your game already knows.
-    /// Either way, call Render to get the sound.
+    /// The whole running engine as plain numbers, without a single class.
+    /// That way the sound thread of a game can run it, and Unity can translate it into very fast code.
+    /// Normal programs use EngineSound, which looks after one of these.
     /// </summary>
-    public sealed class EngineSound
+    internal unsafe struct EngineCore
     {
         // The gas moves fast, so we calculate twice for each sample that we hear.
         private const int StepsPerSample = 2;
 
-        private readonly EnginePreset preset;
-        private readonly Dice dice;
-        private readonly Cylinder[] cylinders;
-        private readonly int[] exhaustOf;
-        private readonly int[] headerOf;
-        private readonly Exhaust[] exhausts;
-        private readonly Manifold[] manifolds;
-        private readonly MetalSound metal;
-        private readonly Gearbox gearbox;
-        private readonly double time;
-        private readonly double throttleArea;
+        private EngineMemory memory;
+
+        // Numbers from the preset
+        private float strokeMm, friction, inertia, sparkAdvance, idleRpm, redlineRpm, limiterRpm;
+        private float tailMm, pops, gasNoise, exhaustVolume, intakeVolume, mechanicalVolume;
+        private float displacementCc;
+
+        // The parts
+        private int cylinderCount, exhaustCount;
+        private Cylinder* cylinders;
+        private Manifold* manifolds;
+        private Exhaust* exhausts;
+        private int* exhaustOf;
+        private int* headerOf;
+        private double* lastPressure;
+        private MetalSound metal;
+        private Gearbox gearbox;
+        private Dice dice;
+        private double time;
+        private double throttleArea;
 
         // The crankshaft
         private double angle;
         private double turning;
         private double smoothThrottle;
         private double idleAir;
-        private readonly double usualIdleAir;
+        private double usualIdleAir;
         private double smoothRpm;
         private bool limiterCutsSpark;
-        private double followTurning = -1;
+        private double followTurning;
 
         // The sound
         private double lastIntakeFlow, intakeLow, intakeLower;
         private double noise, chain;
         private double unburnedFuel;
         private double steadyPart;
-        private double loudness = 0.02;
+        private double loudness;
         private double gain;
         private int untilNextGain;
         private double peak;
         private double fadeIn;
         private double halfA, halfB;
         private double averageTorque;
-        private readonly double[] lastPressure;
 
-        /// <summary>How far the throttle is open, 0 to 1.</summary>
-        public float Throttle;
-        /// <summary>False stops the spark, so the engine dies.</summary>
-        public bool Running = true;
-        /// <summary>Loudness of everything, 0 to 1.</summary>
-        public float Volume = 1f;
-        /// <summary>
-        /// How much quiet and loud moments are brought together. 0 is like real life,
-        /// where full throttle is far louder than idling. 1 makes everything equally loud.
-        /// </summary>
-        public float Leveling = 0.6f;
-        /// <summary>Force of the brakes, 0 to 1.</summary>
-        public float Brake;
+        // Wishes from outside. EngineSound explains them.
+        public float Throttle, Brake, Volume, Leveling;
+        public bool Running;
 
-        /// <summary>Engine speed in turns per minute, without the small wobble of each stroke.</summary>
+        public int SampleRate { get; private set; }
         public float Rpm { get { return (float)smoothRpm; } }
-        /// <summary>Force that the gas and the friction leave over, in newton meters, averaged.</summary>
         public float Torque { get { return (float)averageTorque; } }
-        /// <summary>Power at the crankshaft in kilowatts, averaged.</summary>
-        public float PowerKw { get { return (float)(averageTorque * smoothRpm * Math.PI / 30 / 1000); } }
-        /// <summary>0 is neutral.</summary>
         public int Gear { get { return gearbox.Gear; } }
-        /// <summary>Speed of the motorcycle in kilometers per hour.</summary>
         public float SpeedKmh { get { return (float)(gearbox.Speed * 3.6); } }
-        public EnginePreset Preset { get { return preset; } }
 
-        /// <param name="seed">The same number always gives exactly the same sound.</param>
-        public EngineSound(EnginePreset preset, int sampleRate, int seed = 1)
+        /// <summary>Builds an engine in its own memory. Every engine needs a Destroy at the end.</summary>
+        public static EngineCore* Create(EnginePreset preset, int sampleRate, int seed)
         {
-            this.preset = preset;
+            var memory = new EngineMemory();
+            EngineCore* engine = memory.Take<EngineCore>(1);
+            engine->Build(preset, sampleRate, seed, ref memory);
+            engine->memory = memory;
+            return engine;
+        }
+
+        public static void Destroy(EngineCore* engine)
+        {
+            if (engine == null) return;
+            // The note about the memory is inside that memory, so take it out first.
+            EngineMemory memory = engine->memory;
+            memory.GiveBackAll();
+        }
+
+        private void Build(EnginePreset preset, int sampleRate, int seed, ref EngineMemory memory)
+        {
+            SampleRate = sampleRate;
             dice = new Dice(seed);
             double rate = sampleRate * StepsPerSample;
             time = 1 / rate;
 
-            int count = preset.cylinders.Length;
-            cylinders = new Cylinder[count];
-            exhaustOf = new int[count];
-            headerOf = new int[count];
-            manifolds = new Manifold[count];
-            lastPressure = new double[count];
-            for (int i = 0; i < count; i++)
+            strokeMm = preset.strokeMm;
+            friction = preset.friction;
+            inertia = preset.inertia;
+            sparkAdvance = preset.sparkAdvance;
+            idleRpm = preset.idleRpm;
+            redlineRpm = preset.redlineRpm;
+            limiterRpm = preset.limiterRpm;
+            tailMm = preset.tailMm;
+            pops = preset.pops;
+            gasNoise = preset.gasNoise;
+            exhaustVolume = preset.exhaustVolume;
+            intakeVolume = preset.intakeVolume;
+            mechanicalVolume = preset.mechanicalVolume;
+            displacementCc = preset.DisplacementCc();
+
+            Running = true;
+            Volume = 1;
+            Leveling = 0.6f;
+            loudness = 0.02;
+            followTurning = -1;
+
+            cylinderCount = preset.cylinders.Length;
+            cylinders = memory.Take<Cylinder>(cylinderCount);
+            manifolds = memory.Take<Manifold>(cylinderCount);
+            exhaustOf = memory.Take<int>(cylinderCount);
+            headerOf = memory.Take<int>(cylinderCount);
+            lastPressure = memory.Take<double>(cylinderCount);
+            for (int i = 0; i < cylinderCount; i++)
             {
-                cylinders[i] = new Cylinder(preset, preset.cylinders[i].fireAngle, dice);
+                cylinders[i] = new Cylinder(preset, preset.cylinders[i].fireAngle);
                 manifolds[i] = new Manifold(preset.manifoldCc / 1e6);
                 lastPressure[i] = cylinders[i].Pressure;
             }
@@ -100,61 +128,57 @@ namespace BraapSynth
             double pipeTemperature = preset.gasTemperatureC + 273;
             double gasDensity = Cylinder.AirPressure / (Cylinder.GasConstant * pipeTemperature);
             double soundSpeed = Math.Sqrt(Cylinder.HeatRatio * Cylinder.GasConstant * pipeTemperature);
-            exhausts = BuildExhausts(gasDensity, soundSpeed, rate);
-            metal = new MetalSound(preset.mechanicalPitch, rate);
-            gearbox = new Gearbox(preset);
+            BuildExhausts(preset, gasDensity, soundSpeed, rate, ref memory);
+            metal = new MetalSound(preset.mechanicalPitch, rate, ref memory);
+            gearbox = new Gearbox(preset, ref memory);
 
             throttleArea = 0.75 * Math.PI / 4 * preset.throttleMm * preset.throttleMm / 1e6;
 
             // The idle screw lets in enough air to fill a cylinder to about a third.
-            double airPerCycle = 0.35 * 1.2 * preset.DisplacementCc() / count / 1e6;
+            double airPerCycle = 0.35 * 1.2 * displacementCc / cylinderCount / 1e6;
             usualIdleAir = airPerCycle * preset.idleRpm / 120 / (0.67 * Math.Sqrt(Cylinder.AirPressure * 1.2));
             idleAir = usualIdleAir;
         }
 
-        private Exhaust[] BuildExhausts(double gasDensity, double soundSpeed, double rate)
+        private void BuildExhausts(EnginePreset preset, double gasDensity, double soundSpeed, double rate,
+                                   ref EngineMemory memory)
         {
-            int exhaustCount = 1;
+            exhaustCount = 1;
             foreach (CylinderPreset cylinder in preset.cylinders)
                 exhaustCount = Math.Max(exhaustCount, cylinder.exhaust + 1);
 
-            var result = new Exhaust[exhaustCount];
+            exhausts = memory.Take<Exhaust>(exhaustCount);
             for (int e = 0; e < exhaustCount; e++)
             {
                 var lengths = new System.Collections.Generic.List<double>();
-                for (int i = 0; i < preset.cylinders.Length; i++)
+                for (int i = 0; i < cylinderCount; i++)
                 {
                     if (preset.cylinders[i].exhaust != e) continue;
                     exhaustOf[i] = e;
                     headerOf[i] = lengths.Count;
                     lengths.Add(preset.cylinders[i].headerLength);
                 }
-                result[e] = new Exhaust(preset, lengths.ToArray(), gasDensity, soundSpeed, rate);
+                exhausts[e] = new Exhaust(preset, lengths.ToArray(), gasDensity, soundSpeed, rate, ref memory);
             }
-            return result;
         }
 
-        /// <summary>Changes the gear. 0 is neutral. The engine cuts out or blips for a moment.</summary>
         public void ShiftTo(int gear)
         {
             gearbox.Shift(gear);
         }
 
-        /// <summary>For games: the engine follows this speed instead of finding its own.</summary>
         public void Follow(float rpm, float throttle)
         {
             followTurning = Math.Max(0, rpm) * Math.PI / 30;
             Throttle = throttle;
         }
 
-        /// <summary>The engine finds its own speed again.</summary>
         public void StopFollowing()
         {
             followTurning = -1;
         }
 
-        /// <summary>Takes over the speed and the gear of another engine, for example after changing the muffler.</summary>
-        public void ContinueFrom(EngineSound other)
+        public void ContinueFrom(in EngineCore other)
         {
             turning = other.turning;
             smoothRpm = other.smoothRpm;
@@ -169,21 +193,18 @@ namespace BraapSynth
             gearbox.ContinueFrom(other.gearbox);
         }
 
-        /// <summary>Fills this part of the buffer with sound (one channel, -1 to 1).</summary>
-        public void Render(float[] buffer, int offset, int count)
+        /// <summary>Returns the next sample of the sound, -1 to 1.</summary>
+        public float Next()
         {
-            for (int i = 0; i < count; i++)
+            double sum = 0;
+            for (int step = 0; step < StepsPerSample; step++)
             {
-                double sum = 0;
-                for (int step = 0; step < StepsPerSample; step++)
-                {
-                    // Two soft filters remove tones that are too high for the sample rate.
-                    halfA += 0.62 * (Step() - halfA);
-                    halfB += 0.62 * (halfA - halfB);
-                    sum += halfB;
-                }
-                buffer[offset + i] = (float)Master(sum / StepsPerSample);
+                // Two soft filters remove tones that are too high for the sample rate.
+                halfA += 0.62 * (Step() - halfA);
+                halfB += 0.62 * (halfA - halfB);
+                sum += halfB;
             }
+            return (float)Master(sum / StepsPerSample);
         }
 
         /// <summary>Moves the whole engine one small step on. Returns the sound in pascal at one meter.</summary>
@@ -198,24 +219,24 @@ namespace BraapSynth
             double hiss = dice.Roll() * 2 - 1;
             noise += 0.35 * (hiss - noise);
 
-            foreach (Exhaust exhaust in exhausts) exhaust.Arrive();
+            for (int e = 0; e < exhaustCount; e++) exhausts[e].Arrive();
 
             // Slow engines need a late spark, fast engines an early one.
-            double advance = 4 + (preset.sparkAdvance - 4) * Math.Min(1, smoothRpm / (0.35 * preset.redlineRpm));
+            double advance = 4 + (sparkAdvance - 4) * Math.Min(1, smoothRpm / (0.35 * redlineRpm));
 
             // 1. The gas in every cylinder
             double gasTorque = 0;
             double intakeFlow = 0;
             double knock = 0;
-            double nudge = Math.Max(-0.5, Math.Min(0.5, 1 - smoothRpm / preset.idleRpm));
+            double nudge = Math.Max(-0.5, Math.Min(0.5, 1 - smoothRpm / idleRpm));
             double area = throttleArea * throttle + idleAir * (1 + nudge);
-            for (int i = 0; i < cylinders.Length; i++)
+            for (int i = 0; i < cylinderCount; i++)
             {
-                Cylinder cylinder = cylinders[i];
-                Exhaust exhaust = exhausts[exhaustOf[i]];
+                // "ref" means: work on the cylinder itself, not on a copy.
+                ref Cylinder cylinder = ref cylinders[i];
                 cylinder.SparkAdvance = advance;
                 intakeFlow += manifolds[i].Breathe(area, time);
-                cylinder.Step(angle, turn, time, spark, manifolds[i], exhaust, headerOf[i]);
+                cylinder.Step(angle, turn, time, spark, ref manifolds[i], ref exhausts[exhaustOf[i]], headerOf[i], ref dice);
                 gasTorque += cylinder.Torque;
                 unburnedFuel += cylinder.UnburnedOut;
 
@@ -231,9 +252,9 @@ namespace BraapSynth
             TurnCrankshaft(gasTorque);
 
             // 3. The sound
-            return ExhaustSound() * preset.exhaustVolume
-                 + IntakeSound(intakeFlow) * preset.intakeVolume
-                 + MechanicalSound(knock) * preset.mechanicalVolume;
+            return ExhaustSound() * exhaustVolume
+                 + IntakeSound(intakeFlow) * intakeVolume
+                 + MechanicalSound(knock) * mechanicalVolume;
         }
 
         private double MoveThrottle()
@@ -244,7 +265,7 @@ namespace BraapSynth
             smoothThrottle += (wanted - smoothThrottle) * time / 0.025;
 
             // The idle screw: a little more air when too slow, a little less when too fast.
-            double tooSlow = 1 - smoothRpm / preset.idleRpm;
+            double tooSlow = 1 - smoothRpm / idleRpm;
             if (tooSlow < -0.7) idleAir += (usualIdleAir - idleAir) * time;
             else if (smoothThrottle < 0.02) idleAir += tooSlow * usualIdleAir * time;
             idleAir = Math.Max(0.4 * usualIdleAir, Math.Min(3 * usualIdleAir, idleAir));
@@ -254,38 +275,39 @@ namespace BraapSynth
 
         private bool LimiterCuts()
         {
-            if (smoothRpm > preset.limiterRpm) limiterCutsSpark = true;
-            if (smoothRpm < preset.limiterRpm - 150) limiterCutsSpark = false;
+            if (smoothRpm > limiterRpm) limiterCutsSpark = true;
+            if (smoothRpm < limiterRpm - 150) limiterCutsSpark = false;
             return limiterCutsSpark;
         }
 
         private void TurnCrankshaft(double gasTorque)
         {
             // Friction grows with speed: oil, bearings, and the piston rings.
-            double liters = preset.DisplacementCc() / 1000;
-            double pistonSpeed = preset.strokeMm / 1000 * turning / Math.PI;
+            double liters = displacementCc / 1000;
+            double pistonSpeed = strokeMm / 1000 * turning / Math.PI;
             double frictionPressure = (0.55 + 0.055 * pistonSpeed + 0.0022 * pistonSpeed * pistonSpeed) * 1e5;
-            double friction = preset.friction * frictionPressure * liters / 1000 / (4 * Math.PI);
-            if (turning < 1) friction = 0;
+            double resistance = friction * frictionPressure * liters / 1000 / (4 * Math.PI);
+            if (turning < 1) resistance = 0;
 
             double load;
             gearbox.Brake = Brake;
+            gearbox.PassTime(time);
             if (followTurning >= 0)
             {
                 // Follow the game quickly, but keep the small wobble of each stroke.
-                load = averageTorque + (turning - followTurning) * preset.inertia / 0.02;
+                load = averageTorque + (turning - followTurning) * inertia / 0.02;
             }
             else
             {
                 load = gearbox.Step(turning, time);
                 // The electric starter is strong but slow. It lets go as soon as the engine is faster.
-                double starterTurning = 0.33 * preset.idleRpm * Math.PI / 30;
+                double starterTurning = 0.33 * idleRpm * Math.PI / 30;
                 if (Running && turning < starterTurning)
-                    load -= 0.5 * preset.DisplacementCc() * Math.Min(1, 2 * (1 - turning / starterTurning));
+                    load -= 0.5 * displacementCc * Math.Min(1, 2 * (1 - turning / starterTurning));
             }
 
-            double left = gasTorque - friction;
-            turning = Math.Max(0, turning + (left - load) / preset.inertia * time);
+            double left = gasTorque - resistance;
+            turning = Math.Max(0, turning + (left - load) / inertia * time);
             smoothRpm += (turning * 30 / Math.PI - smoothRpm) * time / 0.06;
             averageTorque += (left - averageTorque) * time / 0.25;
         }
@@ -293,27 +315,28 @@ namespace BraapSynth
         private double ExhaustSound()
         {
             double sound = 0;
-            foreach (Exhaust exhaust in exhausts)
+            for (int e = 0; e < exhaustCount; e++)
             {
-                Afterfire(exhaust);
+                ref Exhaust exhaust = ref exhausts[e];
+                Afterfire(ref exhaust);
                 sound += exhaust.Step();
 
                 // Gas that rushes out of a narrow pipe hisses, and more so the faster it is.
-                double tail = preset.tailMm / 1000.0;
+                double tail = tailMm / 1000.0;
                 double speed = Math.Abs(exhaust.OutFlow) / (Math.PI / 4 * tail * tail);
-                sound += noise * preset.gasNoise * speed * speed * 0.00016;
+                sound += noise * gasNoise * speed * speed * 0.00016;
             }
             return sound;
         }
 
         /// <summary>Fuel that did not burn in the engine sometimes burns in the hot pipe.</summary>
-        private void Afterfire(Exhaust exhaust)
+        private void Afterfire(ref Exhaust exhaust)
         {
             unburnedFuel *= 1 - time / 0.15;
-            double oneFilling = preset.DisplacementCc() / cylinders.Length * 1.2e-6;
+            double oneFilling = displacementCc / cylinderCount * 1.2e-6;
             double amount = Math.Min(1.5, unburnedFuel / oneFilling);
-            if (amount < 0.12 || turning < 1.8 * preset.idleRpm * Math.PI / 30) return;
-            if (dice.Roll() > preset.pops * amount * 60 * time) return;
+            if (amount < 0.12 || turning < 1.8 * idleRpm * Math.PI / 30) return;
+            if (dice.Roll() > pops * amount * 60 * time) return;
             exhaust.Pop(amount * (0.3 + 0.7 * dice.Roll()) * 45000);
             unburnedFuel *= 0.3;
         }
@@ -323,7 +346,7 @@ namespace BraapSynth
             // Like the exhaust: we hear how fast the flow changes. The air box swallows the high tones.
             double change = (flow - lastIntakeFlow) / time;
             lastIntakeFlow = flow;
-            double sound = change * 1.2 / (4 * Math.PI) + noise * Math.Abs(flow) * 14 * preset.gasNoise;
+            double sound = change * 1.2 / (4 * Math.PI) + noise * Math.Abs(flow) * 14 * gasNoise;
             intakeLow += 0.075 * (sound - intakeLow);
             intakeLower += 0.075 * (intakeLow - intakeLower);
             return intakeLower;

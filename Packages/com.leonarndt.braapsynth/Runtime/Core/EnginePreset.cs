@@ -21,7 +21,7 @@ namespace BraapSynth
 
     /// <summary>
     /// Everything that makes one engine sound different from another.
-    /// The JSON files in the presets folder hold exactly these fields.
+    /// The JSON files in the Presets folder hold exactly these fields.
     /// </summary>
     [Serializable]
     public class EnginePreset

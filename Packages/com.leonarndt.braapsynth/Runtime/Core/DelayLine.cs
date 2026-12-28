@@ -3,19 +3,20 @@ using System;
 namespace BraapSynth
 {
     /// <summary>Remembers the last samples, so that a wave can arrive later.</summary>
-    internal sealed class DelayLine
+    internal unsafe struct DelayLine
     {
-        private readonly double[] samples;
+        private readonly double* samples;
         private readonly int mask;
         private int next;
 
-        public DelayLine(int longestDelay)
+        public DelayLine(int longestDelay, ref EngineMemory memory)
         {
             // A size of 2, 4, 8, 16... lets us wrap around with a fast "and".
             int size = 4;
             while (size < longestDelay + 4) size *= 2;
-            samples = new double[size];
+            samples = memory.Take<double>(size);
             mask = size - 1;
+            next = 0;
         }
 
         public void Write(double value)

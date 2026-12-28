@@ -6,12 +6,13 @@ namespace BraapSynth
     /// One exhaust: a header pipe for each cylinder, a muffler, and a tail pipe.
     /// What leaves the tail pipe is what we hear.
     /// </summary>
-    internal sealed class Exhaust
+    internal unsafe struct Exhaust
     {
-        private readonly Pipe[] headers;
-        private readonly double[] flows;
-        private readonly Pipe muffler;
-        private readonly Pipe tail;
+        private readonly int headerCount;
+        private readonly Pipe* headers;
+        private readonly double* flows;
+        private Pipe muffler;
+        private Pipe tail;
         private readonly double openEndSmooth;
         private readonly double stepsPerSecond;
         private double reflected;
@@ -22,19 +23,21 @@ namespace BraapSynth
         public double OutFlow { get; private set; }
 
         public Exhaust(EnginePreset preset, double[] headerLengths, double gasDensity,
-                       double soundSpeed, double sampleRate)
+                       double soundSpeed, double sampleRate, ref EngineMemory memory)
+            : this()
         {
             stepsPerSecond = sampleRate;
-            headers = new Pipe[headerLengths.Length];
-            flows = new double[headerLengths.Length];
-            for (int i = 0; i < headers.Length; i++)
+            headerCount = headerLengths.Length;
+            headers = memory.Take<Pipe>(headerCount);
+            flows = memory.Take<double>(headerCount);
+            for (int i = 0; i < headerCount; i++)
                 headers[i] = new Pipe(headerLengths[i], preset.headerMm / 1000, gasDensity,
-                                      soundSpeed, sampleRate, 0.02, true);
+                                      soundSpeed, sampleRate, 0.02, true, ref memory);
 
             muffler = new Pipe(preset.mufflerLength, preset.mufflerMm / 1000, gasDensity,
-                               soundSpeed, sampleRate, preset.mufflerDamping, false);
+                               soundSpeed, sampleRate, preset.mufflerDamping, false, ref memory);
             tail = new Pipe(preset.tailLength, preset.tailMm / 1000, gasDensity,
-                            soundSpeed, sampleRate, 0.02, false);
+                            soundSpeed, sampleRate, 0.02, false, ref memory);
 
             // Low tones bounce back at the open end, high tones escape.
             double cutoff = 0.6 * soundSpeed / (Math.PI * preset.tailMm / 1000);
@@ -43,7 +46,7 @@ namespace BraapSynth
 
         public void Arrive()
         {
-            foreach (Pipe header in headers) header.Arrive();
+            for (int i = 0; i < headerCount; i++) headers[i].Arrive();
             muffler.Arrive();
             tail.Arrive();
         }
@@ -77,21 +80,18 @@ namespace BraapSynth
             // Where pipes meet, they share one pressure. Wide pipes count more.
             double sum = muffler.AtStart / muffler.Impedance;
             double total = 1 / muffler.Impedance;
-            foreach (Pipe header in headers)
+            for (int i = 0; i < headerCount; i++)
             {
-                sum += header.AtEnd / header.Impedance;
-                total += 1 / header.Impedance;
+                sum += headers[i].AtEnd / headers[i].Impedance;
+                total += 1 / headers[i].Impedance;
             }
             double meeting = 2 * sum / total + pop;
             // A pop rises within a fraction of a millisecond and fades a little slower.
             pop += 0.08 * (popFuel - pop);
             popFuel *= 0.985;
 
-            for (int i = 0; i < headers.Length; i++)
-            {
-                Pipe header = headers[i];
-                header.Send(header.AtStart + header.Impedance * flows[i], meeting - header.AtEnd);
-            }
+            for (int i = 0; i < headerCount; i++)
+                headers[i].Send(headers[i].AtStart + headers[i].Impedance * flows[i], meeting - headers[i].AtEnd);
 
             double outlet = 2 * (muffler.AtEnd / muffler.Impedance + tail.AtStart / tail.Impedance)
                             / (1 / muffler.Impedance + 1 / tail.Impedance);

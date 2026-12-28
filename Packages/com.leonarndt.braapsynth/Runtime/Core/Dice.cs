@@ -4,7 +4,7 @@ namespace BraapSynth
     /// Very fast random numbers (a method called xorshift).
     /// The one that comes with C# is better, but too slow to ask 200,000 times per second on a phone.
     /// </summary>
-    internal sealed class Dice
+    internal struct Dice
     {
         private uint state;
 
